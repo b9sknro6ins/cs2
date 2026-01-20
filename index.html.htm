@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Chopp Screw 2</title>
+<style>
+  :root{
+    --xp-bg:#d6dff2;
+    --xp-panel:#eef3ff;
+    --xp-panel2:#f7f9ff;
+    --xp-border:#7a93c6;
+    --xp-border2:#3a5ea8;
+    --xp-text:#102048;
+    --xp-shadow:rgba(0,0,0,.25);
+    --xp-blue1:#2a62c9;
+    --xp-blue2:#1d3f86;
+    --xp-accent:#39c4ff;
+    --xp-green:#35d07f;
+    --xp-red:#ff4a72;
+    --xp-yellow:#ffd14a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --ui: "Segoe UI", Tahoma, Verdana, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#b8c9f1,#d9e3fb 35%,#cfd9f3);
+    font-family:var(--ui);
+    color:var(--xp-text);
+    user-select:none;
+  }
+  .window{
+    width:min(1240px,98vw);
+    margin:14px auto;
+    border:1px solid var(--xp-border2);
+    border-radius:10px;
+    box-shadow:0 14px 40px var(--xp-shadow);
+    overflow:hidden;
+    background:var(--xp-bg);
+  }
+  .titlebar{
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 10px;
+    background:linear-gradient(180deg,#3c79ea,#2a62c9 60%,#1b3f86);
+    color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.25);
+  }
+  .title-left{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:26px;height:26px;border-radius:6px;
+    background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.15) 35%,rgba(0,0,0,.25));
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 4px 10px rgba(0,0,0,.22);
+  }
+  .title{
+    font-weight:700;
+    letter-spacing:.3px;
+  }
+  .title small{
+    opacity:.9;
+    font-weight:500;
+  }
+  .winbtns{display:flex;gap:8px}
+  .winbtn{
+    width:34px;height:22px;border-radius:6px;
+    border:1px solid rgba(255,255,255,.32);
+    background:rgba(255,255,255,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .menubar{
+    display:flex;
+    gap:12px;
+    padding:6px 10px;
+    background:linear-gradient(180deg,#f7f9ff,#e6eeff);
+    border-bottom:1px solid #b6c6ea;
+    font-size:13px;
+  }
+  .menubar span{padding:3px 8px;border-radius:6px}
+  .menubar span:hover{
+    background:linear-gradient(180deg,#ffffff,#dde9ff);
+    outline:1px solid #9fb6e8;
+  }
+  .content{
+    padding:10px;
+    display:grid;
+    grid-template-columns: 1fr 340px;
+    gap:10px;
+  }
+
+  .main{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:10px;
+  }
+
+  .decks{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+  }
+
+  .panel{
+    background:linear-gradient(180deg,var(--xp-panel),var(--xp-panel2));
+    border:1px solid var(--xp-border);
+    border-radius:10px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+    overflow:hidden;
+  }
+  .panel-h{
+    padding:8px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid #c4d1ef;
+    background:linear-gradient(180deg,#ffffff,#e8f0ff);
+    font-weight:700;
+  }
+  .panel-h .tag{
+    font-family:var(--mono);
+    font-size:12px;
+    opacity:.85;
+    font-weight:600;
+  }
+
+  .deck{
+    padding:10px;
+    display:grid;
+    grid-template-columns: 220px 1fr;
+    gap:10px;
+    align-items:start;
+  }
+
+  .playerBox{
+    border:1px solid #9db3e4;
+    border-radius:10px;
+    overflow:hidden;
+    background:#000;
+    position:relative;
+  }
+  .playerBox .overlayLabel{
+    position:absolute;
+    left:8px;top:8px;
+    padding:4px 8px;
+    border-radius:999px;
+    background:rgba(0,0,0,.55);
+    color:#fff;
+    font:12px var(--mono);
+    border:1px solid rgba(255,255,255,.18);
+    pointer-events:none;
+  }
+  .player{
+    width:220px;height:124px;
+  }
+
+  .controls{
+    display:grid;
+    gap:8px;
+  }
+
+  .row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:8px;
+  }
+
+  .field{
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  input[type="text"], input[type="number"]{
+    width:100%;
+    padding:7px 8px;
+    border-radius:8px;
+    border:1px solid #9fb6e8;
+    background:#fff;
+    font:13px var(--ui);
+    outline:none;
+  }
+  input[type="number"]{font-family:var(--mono)}
+  .btn{
+    padding:8px 10px;
+    border-radius:10px;
+    border:1px solid #6f8fcd;
+    background:linear-gradient(180deg,#ffffff,#d8e6ff);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 0 rgba(0,0,0,.08);
+    cursor:pointer;
+    font-weight:700;
+    font-size:12px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.blue{
+    border-color:#2e64c6;
+    background:linear-gradient(180deg,#7eb5ff,#2f6fe0);
+    color:#fff;
+  }
+  .btn.red{
+    border-color:#b02a4d;
+    background:linear-gradient(180deg,#ff86a0,#ff4a72);
+    color:#fff;
+  }
+  .btn.green{
+    border-color:#1f8e5a;
+    background:linear-gradient(180deg,#6dffb4,#35d07f);
+    color:#073a25;
+  }
+  .btn.gray{
+    border-color:#8aa0c9;
+    background:linear-gradient(180deg,#ffffff,#dfe8fb);
+    color:#13244b;
+  }
+
+  .meters{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:6px;
+  }
+  .meter{
+    height:10px;
+    border-radius:999px;
+    background:#c9d7f3;
+    border:1px solid #9fb6e8;
+    overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .meter > div{
+    height:100%;
+    width:50%;
+    background:linear-gradient(90deg,var(--xp-green),var(--xp-accent));
+  }
+
+  .slider{
+    display:grid;
+    grid-template-columns: 86px 1fr 44px;
+    gap:8px;
+    align-items:center;
+    font-size:12px;
+    font-weight:700;
+  }
+  input[type="range"]{width:100%}
+  .val{font-family:var(--mono);font-size:12px;opacity:.9;text-align:right}
+
+  .pads{
+    display:grid;
+    grid-template-columns: repeat(4,1fr);
+    gap:6px;
+  }
+  .pad{
+    height:34px;
+    border-radius:10px;
+    border:1px solid #6f8fcd;
+    background:linear-gradient(180deg,#ffffff,#d8e6ff);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font:700 12px var(--mono);
+  }
+  .pad.set{
+    background:linear-gradient(180deg,#fff6d2,#ffd14a);
+    border-color:#b3922b;
+  }
+  .pad:active{transform:translateY(1px)}
+  .hint{
+    font:12px var(--mono);
+    opacity:.8;
+    line-height:1.35;
+  }
+
+  .right{
+    display:grid;
+    gap:10px;
+  }
+
+  .mixer{
+    padding:10px;
+    display:grid;
+    gap:10px;
+  }
+  .xfade{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:6px;
+  }
+  .xfadeLabel{
+    display:flex;
+    justify-content:space-between;
+    font:12px var(--mono);
+    opacity:.85;
+  }
+
+  .sceneGrid{
+    display:grid;
+    grid-template-columns: repeat(2,1fr);
+    gap:8px;
+  }
+  .scene{
+    padding:10px;
+    border-radius:12px;
+    border:1px solid #9fb6e8;
+    background:linear-gradient(180deg,#ffffff,#dfe8fb);
+    cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .scene strong{display:block;font-size:12px}
+  .scene span{display:block;font:11px var(--mono);opacity:.8;margin-top:4px}
+
+  .console{
+    padding:10px;
+    background:#0b1020;
+    color:#bfe9ff;
+    border:1px solid #2a3c6f;
+    border-radius:10px;
+    font:12px var(--mono);
+    height:180px;
+    overflow:auto;
+    user-select:text;
+  }
+  .console .line{opacity:.95}
+  .statusbar{
+    display:flex;
+    justify-content:space-between;
+    padding:8px 10px;
+    background:linear-gradient(180deg,#f7f9ff,#e6eeff);
+    border-top:1px solid #b6c6ea;
+    font:12px var(--mono);
+    opacity:.9;
+  }
+  .kbd{
+    display:inline-block;
+    padding:2px 6px;
+    border-radius:6px;
+    border:1px solid #9fb6e8;
+    background:linear-gradient(180deg,#ffffff,#dfe8fb);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+    font-family:var(--mono);
+    font-size:11px;
+    color:#0b1a3a;
+  }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <div class="title-left">
+      <div class="logo"></div>
+      <div class="title">Chopp Screw 2 <small>— 4-Deck YouTube Chopper (XP/Vista)</small></div>
+    </div>
+    <div class="winbtns">
+      <div class="winbtn" title="Minimize"></div>
+      <div class="winbtn" title="Maximize"></div>
+      <div class="winbtn" title="Close"></div>
+    </div>
+  </div>
+
+  <div class="menubar">
+    <span>File</span>
+    <span>Deck</span>
+    <span>Sampler</span>
+    <span>Mixer</span>
+    <span>Help</span>
+  </div>
+
+  <div class="content">
+    <div class="main">
+      <div class="panel">
+        <div class="panel-h">
+          <div>Decks</div>
+          <div class="tag">Paste YouTube URL/ID • Chop/Loop • Hotkeys</div>
+        </div>
+        <div class="decks" id="decks"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <div>Keyboard Map</div>
+          <div class="tag">Focus = Deck A/B/C/D</div>
+        </div>
+        <div class="deck" style="grid-template-columns: 1fr; padding:10px;">
+          <div class="hint">
+            <div><span class="kbd">1–8</span> Trigger pads (A:1–8)</div>
+            <div><span class="kbd">Q–I</span> Trigger pads (B:Q–I)</div>
+            <div><span class="kbd">A–K</span> Trigger pads (C:A–K)</div>
+            <div><span class="kbd">Z–,</span> Trigger pads (D:Z–,)</div>
+            <div style="margin-top:8px;"><span class="kbd">Space</span> Play/Pause focused deck • <span class="kbd">S</span> Set cue at current time • <span class="kbd">L</span> Toggle loop</div>
+            <div><span class="kbd">[</span>/<span class="kbd">]</span> Nudge -/+ 0.20s • <span class="kbd">-</span>/<span class="kbd">=</span> Rate down/up • <span class="kbd">R</span> “Roll” (micro-stutter)</div>
+            <div><span class="kbd">Shift</span> + pad = store current timestamp into that pad</div>
+            <div style="margin-top:8px;opacity:.9;">
+              Note: Real reverb/delay on YouTube audio isn’t possible via iframe; Chopp Screw 2 simulates “FX” through chops, rolls, tape-stop rate and rhythmic looping.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="panel">
+        <div class="panel-h">
+          <div>Mixer</div>
+          <div class="tag">Crossfader • Global</div>
+        </div>
+        <div class="mixer">
+          <div class="xfade">
+            <div class="xfadeLabel"><span>A/B side</span><span>C/D side</span></div>
+            <input id="xfader" type="range" min="0" max="1000" value="500"/>
+            <div class="xfadeLabel"><span>0</span><span>500</span><span>1000</span></div>
+          </div>
+
+          <button class="btn gray" id="stopAll">Stop All</button>
+          <button class="btn red" id="panic">PANIC (Mute/Reset Rates)</button>
+
+          <div class="hint">
+            Scenes trigger quick “performance states” (loop/rate combos).
+          </div>
+          <div class="sceneGrid" id="scenes"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <div>Console</div>
+          <div class="tag">status/log</div>
+        </div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar" id="statusbar">
+    <div>Ready. Focus: <span id="focusLabel">A</span></div>
+    <div>Tip: click inside a deck panel to focus it.</div>
+  </div>
+</div>
+
+<script>
+/* Chopp Screw 2 (single-file) */
+/* Uses YouTube IFrame API for 4 players. Audio FX like reverb/delay cannot be applied to iframe audio. */
+
+const $=sel=>document.querySelector(sel);
+const logEl=$("#console");
+function log(msg){
+  const d=document.createElement("div");
+  d.className="line";
+  d.textContent="> "+msg;
+  logEl.appendChild(d);
+  logEl.scrollTop=logEl.scrollHeight;
+}
+
+function parseYouTube(input){
+  if(!input)return null;
+  input=input.trim();
+  let id=null;
+  const m1=input.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+  const m2=input.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+  const m3=input.match(/\/shorts\/([a-zA-Z0-9_-]{6,})/);
+  const m4=input.match(/^([a-zA-Z0-9_-]{6,})$/);
+  if(m1)id=m1[1];
+  else if(m2)id=m2[1];
+  else if(m3)id=m3[1];
+  else if(m4)id=m4[1];
+  return id;
+}
+
+const DeckKeys=[
+  {name:"A", padKeys:["1","2","3","4","5","6","7","8"]},
+  {name:"B", padKeys:["q","w","e","r","t","y","u","i"]},
+  {name:"C", padKeys:["a","s","d","f","g","h","j","k"]},
+  {name:"D", padKeys:["z","x","c","v","b","n","m",","]}
+];
+
+const Scenes=[
+  {title:"Screw Slow", detail:"All decks rate 0.75 + gentle loop", run:()=>{setAllRate(0.75);setAllLoop(true);} },
+  {title:"Roll Storm", detail:"Trigger rolls on focused deck", run:()=>{decks[focus].roll(6,0.085);} },
+  {title:"Chop Grid", detail:"Set loop=1.0s on focused deck", run:()=>{decks[focus].setLoopWindow(1.0);} },
+  {title:"HalfTime", detail:"A/B 0.7, C/D 1.0", run:()=>{decks[0].setRate(0.70);decks[1].setRate(0.70);decks[2].setRate(1.0);decks[3].setRate(1.0);} },
+  {title:"TapeStop", detail:"Momentary slow->resume (focused)", run:()=>{decks[focus].tapeStop(0.35,260,520);} },
+  {title:"Reset Clean", detail:"Rate 1.0 + loops off", run:()=>{setAllRate(1.0);setAllLoop(false);} }
+];
+
+$("#scenes").innerHTML=Scenes.map((s,i)=>`
+  <div class="scene" data-scene="${i}">
+    <strong>${s.title}</strong>
+    <span>${s.detail}</span>
+  </div>
+`).join("");
+$("#scenes").addEventListener("click",(e)=>{
+  const card=e.target.closest(".scene");
+  if(!card)return;
+  const i=+card.dataset.scene;
+  Scenes[i].run();
+  log("Scene: "+Scenes[i].title);
+});
+
+let focus=0;
+function setFocus(i){
+  focus=i;
+  $("#focusLabel").textContent=DeckKeys[i].name;
+  $("#statusbar").firstElementChild.innerHTML=`Ready. Focus: <span id="focusLabel">${DeckKeys[i].name}</span>`;
+}
+
+class Deck{
+  constructor(index){
+    this.index=index;
+    this.name=DeckKeys[index].name;
+    this.player=null;
+    this.ready=false;
+    this.videoId=null;
+    this.loopOn=false;
+    this.loopA=0;
+    this.loopB=0;
+    this.loopTimer=0;
+    this.rate=1.0;
+    this.vol=0.8;
+    this.cues=new Array(8).fill(null);
+    this.rollTimer=0;
+    this.lastTime=0;
+    this.ui=this.buildUI();
+  }
+
+  buildUI(){
+    const wrap=document.createElement("div");
+    wrap.className="panel";
+    wrap.innerHTML=`
+      <div class="panel-h">
+        <div>Deck ${this.name}</div>
+        <div class="tag" id="tag-${this.name}">NO VIDEO</div>
+      </div>
+      <div class="deck" id="deck-${this.name}">
+        <div class="playerBox">
+          <div class="overlayLabel" id="ol-${this.name}">Deck ${this.name}</div>
+          <div class="player" id="player-${this.name}"></div>
+        </div>
+        <div class="controls">
+          <div class="row">
+            <input type="text" id="url-${this.name}" placeholder="Paste YouTube URL or ID"/>
+            <button class="btn blue" id="load-${this.name}">Load</button>
+          </div>
+
+          <div class="row">
+            <button class="btn green" id="play-${this.name}">Play/Pause</button>
+            <button class="btn gray" id="cue-${this.name}">Set Cue (S)</button>
+          </div>
+
+          <div class="row">
+            <button class="btn gray" id="loop-${this.name}">Loop OFF (L)</button>
+            <button class="btn red" id="tape-${this.name}">TapeStop</button>
+          </div>
+
+          <div class="slider">
+            <div>VOL</div>
+            <input type="range" id="vol-${this.name}" min="0" max="1" step="0.01" value="${this.vol}"/>
+            <div class="val" id="volv-${this.name}">${this.vol.toFixed(2)}</div>
+          </div>
+
+          <div class="slider">
+            <div>RATE</div>
+            <input type="range" id="rate-${this.name}" min="0.25" max="2" step="0.01" value="${this.rate}"/>
+            <div class="val" id="ratev-${this.name}">${this.rate.toFixed(2)}x</div>
+          </div>
+
+          <div class="row">
+            <button class="btn gray" id="nudgeL-${this.name}">◄ Nudge</button>
+            <button class="btn gray" id="nudgeR-${this.name}">Nudge ►</button>
+          </div>
+
+          <div class="pads" id="pads-${this.name}"></div>
+          <div class="hint">
+            Pads: tap to jump • <span class="kbd">Shift</span> + pad key to store timestamp • Roll: <span class="kbd">R</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    wrap.addEventListener("mousedown",()=>setFocus(this.index));
+
+    const pads=wrap.querySelector(`#pads-${this.name}`);
+    pads.innerHTML=new Array(8).fill(0).map((_,i)=>`<div class="pad" data-pad="${i}">${this.name}${i+1}</div>`).join("");
+
+    pads.addEventListener("click",(e)=>{
+      const p=e.target.closest(".pad");
+      if(!p)return;
+      const i=+p.dataset.pad;
+      this.triggerPad(i,false);
+    });
+
+    wrap.querySelector(`#load-${this.name}`).addEventListener("click",()=>{
+      const v=wrap.querySelector(`#url-${this.name}`).value;
+      this.load(v);
+    });
+
+    wrap.querySelector(`#play-${this.name}`).addEventListener("click",()=>this.togglePlay());
+    wrap.querySelector(`#cue-${this.name}`).addEventListener("click",()=>this.setCueNow());
+    wrap.querySelector(`#loop-${this.name}`).addEventListener("click",()=>this.toggleLoop());
+    wrap.querySelector(`#tape-${this.name}`).addEventListener("click",()=>this.tapeStop(0.35,220,520));
+
+    wrap.querySelector(`#vol-${this.name}`).addEventListener("input",(e)=>{
+      this.setVol(+e.target.value);
+      wrap.querySelector(`#volv-${this.name}`).textContent=this.vol.toFixed(2);
+    });
+
+    wrap.querySelector(`#rate-${this.name}`).addEventListener("input",(e)=>{
+      this.setRate(+e.target.value);
+      wrap.querySelector(`#ratev-${this.name}`).textContent=this.rate.toFixed(2)+"x";
+    });
+
+    wrap.querySelector(`#nudgeL-${this.name}`).addEventListener("click",()=>this.nudge(-0.2));
+    wrap.querySelector(`#nudgeR-${this.name}`).addEventListener("click",()=>this.nudge(0.2));
+
+    this.updatePadsUI(wrap);
+
+    return wrap;
+  }
+
+  updatePadsUI(wrap=this.ui){
+    const pads=[...wrap.querySelectorAll(".pad")];
+    pads.forEach((p,i)=>{
+      if(this.cues[i]!=null){p.classList.add("set");p.textContent=this.name+(i+1)+" "+fmtTime(this.cues[i]);}
+      else{p.classList.remove("set");p.textContent=this.name+(i+1);}
+    });
+  }
+
+  tag(msg){this.ui.querySelector(`#tag-${this.name}`).textContent=msg;}
+
+  createPlayer(){
+    const id=`player-${this.name}`;
+    this.player=new YT.Player(id,{
+      height:"124",
+      width:"220",
+      videoId:this.videoId||"",
+      playerVars:{
+        playsinline:1,
+        rel:0,
+        modestbranding:1,
+        iv_load_policy:3,
+        fs:0
+      },
+      events:{
+        onReady:()=>{this.ready=true;this.applyParams();this.tag(this.videoId?("READY "+this.videoId):"READY");log(`Deck ${this.name} ready`);},
+        onStateChange:(e)=>{if(e.data===YT.PlayerState.PLAYING){this.startLoopWatch();} }
+      }
+    });
+  }
+
+  load(input){
+    const id=parseYouTube(input);
+    if(!id){log(`Deck ${this.name}: invalid URL/ID`);this.tag("INVALID ID");return;}
+    this.videoId=id;
+    this.tag("LOADING "+id);
+    if(this.player&&this.ready){
+      this.player.loadVideoById(id);
+      log(`Deck ${this.name}: loaded ${id}`);
+    }else{
+      log(`Deck ${this.name}: will load when ready`);
+    }
+  }
+
+  applyParams(){
+    if(!this.player||!this.ready)return;
+    try{
+      this.player.setPlaybackRate(this.rate);
+      this.player.setVolume(Math.round(this.vol*100));
+    }catch(e){}
+  }
+
+  togglePlay(){
+    if(!this.player||!this.ready)return;
+    const s=this.player.getPlayerState();
+    if(s===YT.PlayerState.PLAYING)this.player.pauseVideo();
+    else this.player.playVideo();
+  }
+
+  setVol(v){
+    this.vol=v;
+    if(this.player&&this.ready)this.player.setVolume(Math.round(v*100));
+    applyCrossfader();
+  }
+
+  setRate(r){
+    this.rate=r;
+    if(this.player&&this.ready)this.player.setPlaybackRate(r);
+  }
+
+  nudge(sec){
+    if(!this.player||!this.ready)return;
+    const t=this.player.getCurrentTime();
+    this.player.seekTo(Math.max(0,t+sec),true);
+  }
+
+  setCueNow(){
+    if(!this.player||!this.ready)return;
+    const t=this.player.getCurrentTime();
+    // store to first empty slot, else overwrite last
+    let idx=this.cues.findIndex(x=>x==null);
+    if(idx===-1)idx=7;
+    this.cues[idx]=t;
+    this.updatePadsUI();
+    log(`Deck ${this.name}: cue set pad ${idx+1} @ ${fmtTime(t)}`);
+  }
+
+  triggerPad(i,store){
+    if(!this.player||!this.ready)return;
+    if(store){
+      const t=this.player.getCurrentTime();
+      this.cues[i]=t;
+      this.updatePadsUI();
+      log(`Deck ${this.name}: stored pad ${i+1} @ ${fmtTime(t)}`);
+      return;
+    }
+    const t=this.cues[i];
+    if(t==null){log(`Deck ${this.name}: pad ${i+1} empty`);return;}
+    this.player.seekTo(t,true);
+    this.player.playVideo();
+  }
+
+  toggleLoop(){
+    this.loopOn=!this.loopOn;
+    const btn=this.ui.querySelector(`#loop-${this.name}`);
+    btn.textContent=this.loopOn?"Loop ON (L)":"Loop OFF (L)";
+    btn.className="btn "+(this.loopOn?"green":"gray");
+    if(this.loopOn){
+      // default loop = 1.5s from now
+      if(this.player&&this.ready){
+        const t=this.player.getCurrentTime();
+        this.loopA=t;
+        this.loopB=t+1.5;
+        log(`Deck ${this.name}: loop set ${fmtTime(this.loopA)} → ${fmtTime(this.loopB)}`);
+      }
+    }
+  }
+
+  setLoopWindow(seconds){
+    if(!this.player||!this.ready)return;
+    const t=this.player.getCurrentTime();
+    this.loopA=t;
+    this.loopB=t+Math.max(0.15,seconds);
+    this.loopOn=true;
+    const btn=this.ui.querySelector(`#loop-${this.name}`);
+    btn.textContent="Loop ON (L)";
+    btn.className="btn green";
+    log(`Deck ${this.name}: loop window ${seconds.toFixed(2)}s`);
+  }
+
+  startLoopWatch(){
+    if(this.loopTimer)cancelAnimationFrame(this.loopTimer);
+    const tick=()=>{
+      if(!this.player||!this.ready){this.loopTimer=requestAnimationFrame(tick);return;}
+      if(this.loopOn){
+        const t=this.player.getCurrentTime();
+        if(t>this.loopB)this.player.seekTo(this.loopA,true);
+      }
+      this.loopTimer=requestAnimationFrame(tick);
+    };
+    this.loopTimer=requestAnimationFrame(tick);
+  }
+
+  roll(reps,interval){
+    if(!this.player||!this.ready)return;
+    if(this.rollTimer)clearInterval(this.rollTimer);
+    const base=this.player.getCurrentTime();
+    let n=0;
+    this.rollTimer=setInterval(()=>{
+      n++;
+      const back=0.08+(Math.random()*0.06);
+      this.player.seekTo(Math.max(0,base-back),true);
+      if(n>=reps){clearInterval(this.rollTimer);this.rollTimer=0;}
+    },Math.max(25,interval*1000));
+  }
+
+  tapeStop(minRate,downMs,upMs){
+    if(!this.player||!this.ready)return;
+    const from=this.rate;
+    const steps=12;
+    const stepDown=downMs/steps;
+    const stepUp=upMs/steps;
+    let i=0;
+    const down=setInterval(()=>{
+      i++;
+      const t=i/steps;
+      const r=from+(minRate-from)*t;
+      this.setRate(r);
+      if(i>=steps){
+        clearInterval(down);
+        setTimeout(()=>{
+          let j=0;
+          const up=setInterval(()=>{
+            j++;
+            const tt=j/steps;
+            const rr=minRate+(from-minRate)*tt;
+            this.setRate(rr);
+            if(j>=steps){clearInterval(up);this.setRate(from);}
+          },stepUp);
+        },120);
+      }
+    },stepDown);
+  }
+
+  stop(){
+    if(this.player&&this.ready){
+      this.player.pauseVideo();
+      this.player.seekTo(0,true);
+    }
+  }
+
+  mute(){
+    if(this.player&&this.ready)this.player.setVolume(0);
+  }
+}
+
+/* Build UI + Decks */
+const decks=[];
+const decksEl=$("#decks");
+for(let i=0;i<4;i++){
+  const d=new Deck(i);
+  decks.push(d);
+  decksEl.appendChild(d.ui);
+}
+setFocus(0);
+
+/* Mixer: crossfader A/B vs C/D */
+let xfade=0.5;
+$("#xfader").addEventListener("input",(e)=>{
+  xfade=(+e.target.value)/1000;
+  applyCrossfader();
+});
+function applyCrossfader(){
+  // equal power-ish
+  const left=Math.cos(xfade*Math.PI/2);
+  const right=Math.sin(xfade*Math.PI/2);
+  // A/B on left, C/D on right
+  const vA=decks[0].vol*left;
+  const vB=decks[1].vol*left;
+  const vC=decks[2].vol*right;
+  const vD=decks[3].vol*right;
+  decks[0].player&&decks[0].ready&&decks[0].player.setVolume(Math.round(vA*100));
+  decks[1].player&&decks[1].ready&&decks[1].player.setVolume(Math.round(vB*100));
+  decks[2].player&&decks[2].ready&&decks[2].player.setVolume(Math.round(vC*100));
+  decks[3].player&&decks[3].ready&&decks[3].player.setVolume(Math.round(vD*100));
+}
+
+function setAllRate(r){decks.forEach(d=>{d.setRate(r);d.ui.querySelector(`#rate-${d.name}`).value=r;d.ui.querySelector(`#ratev-${d.name}`).textContent=r.toFixed(2)+"x";});}
+function setAllLoop(on){decks.forEach(d=>{d.loopOn=on;const btn=d.ui.querySelector(`#loop-${d.name}`);btn.textContent=on?"Loop ON (L)":"Loop OFF (L)";btn.className="btn "+(on?"green":"gray");});}
+
+$("#stopAll").addEventListener("click",()=>{decks.forEach(d=>d.stop());log("Stop All");});
+$("#panic").addEventListener("click",()=>{
+  // reset rates, loops off, restore volumes by crossfader
+  decks.forEach(d=>{d.loopOn=false;d.setRate(1.0);d.ui.querySelector(`#rate-${d.name}`).value=1.0;d.ui.querySelector(`#ratev-${d.name}`).textContent="1.00x";const btn=d.ui.querySelector(`#loop-${d.name}`);btn.textContent="Loop OFF (L)";btn.className="btn gray";});
+  applyCrossfader();
+  log("PANIC: loops off, rates reset");
+});
+
+/* Hotkeys */
+document.addEventListener("keydown",(e)=>{
+  const k=e.key.toLowerCase();
+  // Focus switch
+  if(k==="f1"){setFocus(0);return;}
+  if(k==="f2"){setFocus(1);return;}
+  if(k==="f3"){setFocus(2);return;}
+  if(k==="f4"){setFocus(3);return;}
+
+  const d=decks[focus];
+
+  if(k===" "){
+    e.preventDefault();
+    d.togglePlay();
+    return;
+  }
+  if(k==="s"){
+    e.preventDefault();
+    d.setCueNow();
+    return;
+  }
+  if(k==="l"){
+    e.preventDefault();
+    d.toggleLoop();
+    return;
+  }
+  if(k==="["){e.preventDefault();d.nudge(-0.2);return;}
+  if(k==="]"){e.preventDefault();d.nudge(0.2);return;}
+  if(k==="-"){e.preventDefault();d.setRate(clamp(d.rate-0.05,0.25,2.0));d.ui.querySelector(`#rate-${d.name}`).value=d.rate;d.ui.querySelector(`#ratev-${d.name}`).textContent=d.rate.toFixed(2)+"x";return;}
+  if(k==="="){e.preventDefault();d.setRate(clamp(d.rate+0.05,0.25,2.0));d.ui.querySelector(`#rate-${d.name}`).value=d.rate;d.ui.querySelector(`#ratev-${d.name}`).textContent=d.rate.toFixed(2)+"x";return;}
+  if(k==="r"){
+    e.preventDefault();
+    d.roll(7,0.085);
+    return;
+  }
+
+  // Pads mapping per deck
+  const map=DeckKeys[focus].padKeys;
+  const idx=map.indexOf(k);
+  if(idx!==-1){
+    e.preventDefault();
+    d.triggerPad(idx,e.shiftKey);
+    return;
+  }
+});
+
+/* Utilities */
+function fmtTime(sec){
+  sec=Math.max(0,sec||0);
+  const m=Math.floor(sec/60);
+  const s=Math.floor(sec%60);
+  const ms=Math.floor((sec%1)*1000);
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(ms).padStart(3,"0");
+}
+
+/* YouTube IFrame API boot */
+window.onYouTubeIframeAPIReady=()=>{
+  log("YouTube API ready");
+  decks.forEach(d=>d.createPlayer());
+};
+
+(function loadYT(){
+  const s=document.createElement("script");
+  s.src="https://www.youtube.com/iframe_api";
+  document.head.appendChild(s);
+  log("Loading YouTube API…");
+})();
+
+log("Chopp Screw 2 booted. Paste a URL into a deck and press Load.");
+log("Tip: Use Shift+pad to store timestamps. Then tap pads to chop live.");
+</script>
+</body>
+</html>
